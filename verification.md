@@ -142,3 +142,11 @@ Supplied Neue Machina files and local Satoshi variable font installed. Fixed nav
 - Both GSAP chunks were separately delayed by 6.2 seconds. Across 205 sampled frames after the intro, the headline remained visible with no late entrance flash or application errors.
 - Screenshots and check results: artifacts/intro/. Local production preview: http://localhost:8767/.
 - Intro refinement: removed top/bottom metadata, divider and small caption. Only the three typed service lines and original logo sequence remain. Cursor fill now applies only during the active row's typing interval, without appearing on future/completed rows. Checked 17 timeline positions at desktop and mobile widths; production build passed.
+
+## Pebble background and work preview — 19 October 2026
+
+- Replaced the Pebble logo placeholder with the existing Pebble site's enhanced interior photograph and added a separate storefront crop for the work-list thumbnail. Both sources were fetched from the client deployment and optimized locally. Background: 1478 × 1064, 344,510 bytes; thumbnail: 480 × 480, 76,010 bytes. No upscaling, new generation, or perspective changes.
+- Checked the image data path from shared project configuration through the portfolio scene, project dialog, and standalone `/work/pebble` route. Both original image URLs and the Next thumbnail optimizer returned HTTP 200. Browser images loaded successfully, and both device models reached `ready`.
+- Visual review at 1280 × 720 desktop, 820 × 1180 tablet, and 390 × 844 mobile confirmed the cover crops, caption contrast, complete device rendering, and no horizontal overflow. The storefront thumbnail retains the central Pebble signage. Opening the project dialog and dismissing it with Escape passed. Browser warning/error logs were empty.
+- `npm run build` passed, including TypeScript and all generated routes. The project route still advertises `https://noawezah.ro/images/noawezah-social-v1.png` for social sharing.
+- Review images are saved under `artifacts/2026-10-19/`: `pebble-desktop.jpg`, `pebble-mobile.jpg`, `pebble-tablet.jpg`, `pebble-portfolio.jpg`, and `pebble-work-preview.jpg`. Local production preview: http://localhost:8766/. Changes remain local and uncommitted.

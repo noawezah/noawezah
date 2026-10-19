@@ -29,9 +29,10 @@ export const projects = [
     title: 'A slower kind of morning.', subtitle: 'A warmer digital welcome.',
     description: 'A small café with a character of its own. The website brings its warm, unhurried atmosphere online and makes the essentials easy to find: the place, the coffee, and the way in.',
     focus: ['An atmosphere you can feel', 'A clear route to the café', 'A considered mobile experience'],
-    venue: '/images/pebble-logo.svg', venueAlt: 'Pebble logo placeholder — final artwork pending',
+    venue: '/images/pebble-interior-20261019.webp', venueAlt: 'Pebble café interior with charcoal brick, hanging greenery, an ivory coffee counter, and sunlit windows',
+    workThumbnail: '/images/pebble-thumbnail-20261019.webp',
     desktop: '/images/pebble-laptop-hero-v4.webp', mobile: '/images/pebble-phone-hero-v3.webp',
-    scene: { composition: 'left', backgroundPosition: '62% 50%', mobileBackgroundPosition: '60% 40%', models: portfolioDeviceModels },
+    scene: { composition: 'left', backgroundPosition: '50% 48%', mobileBackgroundPosition: '59% 45%', photoAnchored: true, backgroundBrightness: .92, models: portfolioDeviceModels },
     url: 'https://pebble2.vercel.app/', status: 'Nearing completion',
   },
   {

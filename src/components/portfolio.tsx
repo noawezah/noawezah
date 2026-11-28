@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowUpRight, ArrowRight, ArrowLeft, X, Copy, Check } from 'lucide-react';
 import { Dialog, DialogContent, DialogClose, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,7 @@ import { Vitals } from '@/components/vitals';
 import { ApproachSection } from '@/components/approach-section';
 import { CursorSignature } from '@/components/cursor-signature';
 import { BrandIntro } from '@/components/brand-intro';
-import { projects, email, contra, type Project } from '@/lib/projects';
+import { projects, getNextProject, email, contra, type Project } from '@/lib/projects';
 
 export function Portfolio() {
   const root = useRef<HTMLDivElement>(null);
@@ -27,6 +27,7 @@ export function Portfolio() {
   const completeIntro = useCallback(() => { introRevealed.current = true; headlineAnimation.current?.play(); setIntroPlaying(false); }, []);
   const [projectSlug, setProjectSlug] = useState<string>(projects[0].slug);
   const project = projects.find(item => item.slug === projectSlug) ?? projects[0];
+  const followingProject = getNextProject(project.slug);
   const [open, setOpen] = useState(false);
   const [manualReduced, setManualReduced] = useState(false);
   const [systemReduced, setSystemReduced] = useState(false);
@@ -75,6 +76,7 @@ export function Portfolio() {
         const track = node.querySelector('.chapter-track');
         const back = node.querySelector<HTMLButtonElement>('.back-home')!;
         const rows = [...node.querySelectorAll<HTMLButtonElement>('.project-index .project-row')];
+        const rowStagger = rows.length > 1 ? .08 / (rows.length - 1) : 0;
         const cue = node.querySelector('.work-scroll-cue');
         let backVisible = false;
         let cueVisible = false;
@@ -108,7 +110,7 @@ export function Portfolio() {
           if (progress >= .56 && (this.scrollTrigger?.progress || 0) >= .56) revealBack();
           else hideBack();
           showCue(progress >= .56 && progress < .84 && (this.scrollTrigger?.progress || 0) >= .56);
-          rows.forEach((row, index) => { row.disabled = progress <= .62 + index * .08; });
+          rows.forEach((row, index) => { row.disabled = progress <= .62 + index * rowStagger; });
         }, scrollTrigger: {
           trigger: '.chapter-shell', start: () => 'top top+=' + (node.querySelector('.site-nav')?.getBoundingClientRect().height || 86), end: () => '+=' + window.innerHeight * 2.3, pin: true, scrub: .7, invalidateOnRefresh: true, refreshPriority: 1,
           onRefresh: self => { workScroll.current = self.start + (self.end - self.start) * .565; },
@@ -124,7 +126,7 @@ export function Portfolio() {
           .to('.ghost-mark', { x: -70, rotation: 2, duration: .56, ease: 'none' }, 0)
           .to('.signal-ribbon', { rotation: 0, autoAlpha: 0, duration: .16, ease: 'none' }, .36)
           .fromTo('.work-chapter h2', { autoAlpha: .15 }, { autoAlpha: 1, duration: .2, ease: 'none' }, .36)
-          .fromTo(rows, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: .14, stagger: .08, ease: 'power2.out' }, .62)
+          .fromTo(rows, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: .14, stagger: rowStagger, ease: 'power2.out' }, .62)
           .fromTo('.work-bottom', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .08, ease: 'power2.out' }, .84)
           .to({}, { duration: .08 }, .92);
         const trigger = timeline.scrollTrigger;
@@ -186,7 +188,7 @@ export function Portfolio() {
     event.currentTarget.style.setProperty('--mark-y', ((event.clientY - bounds.top) / bounds.height - .5) * 20 + 'px');
   }
   async function nextProject() {
-    const next = project.slug === 'pebble' ? projects[1] : projects[0];
+    const next = followingProject;
     const body = dialogBody.current;
     if (!body || reduced) { setProjectSlug(next.slug); return; }
     const { gsap } = await import('gsap');
@@ -214,17 +216,17 @@ export function Portfolio() {
     <main id="main">
       <div className="chapter-shell" id="home"><div className="chapter-track">
         <section className="home-chapter" aria-labelledby="home-title" onPointerMove={moveHero} onPointerLeave={event => { event.currentTarget.style.setProperty('--mark-x', '0px'); event.currentTarget.style.setProperty('--mark-y', '0px'); }}><div className="chapter-meta"><span>Small businesses. Strong identities.</span><span>Web design &amp; development</span></div><h1 id="home-title" aria-label="Local business. Uncommon websites."><span className="headline-mask"><span className="headline-line">LOCAL BUSINESS.</span></span><span className="headline-mask"><span className="headline-line accent">UNCOMMON</span></span><span className="headline-mask"><span className="headline-line">WEBSITES.</span></span></h1><div className="home-bottom"><p>Your place has character.<br />Your website could, too.</p><button className="work-cta" onClick={() => navigate('work')}>Explore selected work <span><ArrowUpRight size={28} aria-hidden /></span></button></div><div className="signal-ribbon" aria-hidden><span>REAL PLACES.</span><span>DIGITAL PRESENCE.</span><span>REAL PLACES.</span></div><span className="ghost-mark" aria-hidden><span>n.</span></span><span className="scroll-cue mono">Scroll to meet the work <ArrowRight size={15} aria-hidden /></span></section>
-        <section className="work-chapter" id="work" aria-labelledby="work-title"><div className="chapter-meta"><button onClick={() => navigate('home')} className="back-home"><ArrowLeft size={16} aria-hidden /> Back to home</button></div><h2 id="work-title" tabIndex={-1}>BUILT FOR<br /><span className="accent">THEIR WORLD.</span></h2><div className="project-index">{projects.map((p: Project) => <button key={p.slug} className="project-row" onClick={event => openProject(p, event.currentTarget)} onPointerMove={moveRow} onPointerLeave={event => { delete event.currentTarget.dataset.pointer; event.currentTarget.style.setProperty('--hover-x', '0px'); }} aria-label={`Explore ${p.name} project`}><span className="project-number mono">{p.number} / {p.category}</span><span className="project-name">{p.name}</span><span className="project-thumb"><Image src={p.workThumbnail ?? p.venue} alt="" fill sizes="160px" /></span><span className="project-action">Explore <ArrowUpRight size={24} aria-hidden /></span><span className="cursor-tether" aria-hidden /><span className="cursor-cross" aria-hidden /></button>)}</div><span className="work-scroll-cue mono">Continue scrolling to reveal the projects <ArrowRight size={15} aria-hidden /></span><div className="work-bottom"><span>Websites that feel like the places behind them.</span><a href="#contact" onClick={event => navigateSection(event, 'contact')}>Have a place in mind? <ArrowUpRight size={16} aria-hidden /></a></div></section>
+        <section className="work-chapter" id="work" aria-labelledby="work-title"><div className="chapter-meta"><button onClick={() => navigate('home')} className="back-home"><ArrowLeft size={16} aria-hidden /> Back to home</button></div><h2 id="work-title" tabIndex={-1}>BUILT FOR<br /><span className="accent">THEIR WORLD.</span></h2><div className="project-index" style={{ '--project-count': projects.length } as CSSProperties}>{projects.map((p: Project) => <button key={p.slug} className="project-row" onClick={event => openProject(p, event.currentTarget)} onPointerMove={moveRow} onPointerLeave={event => { delete event.currentTarget.dataset.pointer; event.currentTarget.style.setProperty('--hover-x', '0px'); }} aria-label={`Explore ${p.name} project`}><span className="project-number mono">{p.number} / {p.category}</span><span className="project-name">{p.name}</span><span className="project-thumb"><Image src={p.workThumbnail ?? p.venue} alt="" fill sizes="160px" /></span><span className="project-action">Explore <ArrowUpRight size={24} aria-hidden /></span><span className="cursor-tether" aria-hidden /><span className="cursor-cross" aria-hidden /></button>)}</div><span className="work-scroll-cue mono">Continue scrolling to reveal the projects <ArrowRight size={15} aria-hidden /></span><div className="work-bottom"><span>Websites that feel like the places behind them.</span><a href="#contact" onClick={event => navigateSection(event, 'contact')}>Have a place in mind? <ArrowUpRight size={16} aria-hidden /></a></div></section>
       </div></div>
       <section className="in-context section-pad" aria-labelledby="context-title"><div className="context-heading" data-reveal><h2 id="context-title">THE PLACE.<br /><span className="accent">THE PRESENCE.</span></h2><p>A website is another way<br />to step inside your business.<br />It could feel like it belongs.</p></div>{projects.map(p => <article className="project-feature" key={p.slug}><div className="feature-heading"><div><span className="mono">{p.number} / {p.category} / BUCHAREST</span><h3>{p.name}</h3></div><span className={`project-status ${p.slug === 'pebble' ? 'status-progress' : ''}`}>{p.status}</span></div><div className="scene-open"><DeviceScene project={p} reduced={reduced} /><button className="scene-open-label" onClick={event => openProject(p, event.currentTarget)} aria-label={`Explore ${p.name} project`}>Explore project <ArrowUpRight size={18} aria-hidden /></button></div><div className="feature-description"><p>{p.title}<br /><span>{p.subtitle}</span></p><Link href={`/work/${p.slug}`}>Project details <ArrowUpRight size={18} aria-hidden /></Link></div></article>)}</section>
       <ApproachSection />
       <section id="contact" className="contact section-pad" aria-labelledby="contact-title"><h2 id="contact-title" tabIndex={-1} data-reveal>LET’S MAKE<br /><span>YOUR PLACE</span><br />IMPOSSIBLE<span className="contact-last-line"> TO MISS.</span></h2><div className="contact-actions"><a className="contact-email" href={`mailto:${email}`}>{email}<ArrowUpRight size={30} aria-hidden /></a><button className="copy-email" onClick={copyEmail} aria-label={copied ? 'Email copied' : 'Copy email address'}>{copied ? <Check size={20} aria-hidden /> : <Copy size={20} aria-hidden />}</button><span role="status" className="copy-status">{copied ? 'Copied.' : ''}</span></div><p className="contact-note">Tell me about your business and what you have in mind.<br />A short email is a good place to start.</p><ContactForm /></section>
     </main><footer className="site-footer"><span>Ahad “noawezah” Zaidi<br /><span className="footer-location">Bucharest, Romania</span></span><button className="motion-toggle" onClick={toggleMotion} aria-pressed={reduced} disabled={systemReduced}>{systemReduced ? 'Motion reduced by your device' : reduced ? 'Motion reduced' : 'Reduce motion'}<span className="motion-dot" aria-hidden /></button><a href={contra} target="_blank" rel="noopener noreferrer">Also on Contra <ArrowUpRight size={15} aria-hidden /></a><button className="footer-top" onClick={() => navigate('home')}>Back to top <ArrowUpRight size={15} aria-hidden /></button></footer>
-    <noscript><style>{'.chapter-track{display:block!important;width:100%!important}.home-chapter,.work-chapter{width:100%!important}.chapter-shell{height:auto!important}'}</style><p>Project details: <a href="/work/pebble">Pebble</a> · <a href="/work/urbanist">Urbanist</a>. Email: <a href={`mailto:${email}`}>{email}</a>.</p></noscript>
+    <noscript><style>{'.chapter-track{display:block!important;width:100%!important}.home-chapter,.work-chapter{width:100%!important}.chapter-shell{height:auto!important}'}</style><p>Project details: {projects.map((item, index) => <span key={item.slug}>{index > 0 ? ' · ' : null}<a href={`/work/${item.slug}`}>{item.name}</a></span>)}. Email: <a href={`mailto:${email}`}>{email}</a>.</p></noscript>
   </div>
   <DialogContent data-reduced={reduced} data-project-scroll onCloseAutoFocus={event => { event.preventDefault(); opener.current?.focus({ preventScroll: true }); }}>
     <div className="project-dialog-header"><span className="mono">{project.number} / {project.category} / BUCHAREST</span><DialogClose asChild><Button variant="ghost" className="close-project">Close project <X size={24} aria-hidden /></Button></DialogClose></div>
     <div className="project-body" ref={dialogBody}><div className="project-intro"><div><span className="mono">{project.location}</span><DialogTitle className="project-dialog-title">{project.name}</DialogTitle><DialogDescription className="project-dialog-description">{project.title}<br />{project.subtitle}</DialogDescription></div><div className="project-intro-aside"><span className="mono">WEB DESIGN<br />DEVELOPMENT</span><a href={project.url} target="_blank" rel="noopener noreferrer">Visit live website <ArrowUpRight size={18} aria-hidden /></a><span className="mono project-progress">{project.status}</span></div></div><DeviceScene project={project} reduced={reduced} /><div className="project-story"><p>{project.description}</p><div><span className="mono">THE FOCUS</span><ul>{project.focus.map(item => <li key={item}>{item}</li>)}</ul><Link href={`/work/${project.slug}`}>Open project page <ArrowUpRight size={16} aria-hidden /></Link></div></div></div>
-    <button className="next-project" onClick={nextProject}>Next project / {project.slug === 'pebble' ? 'Urbanist' : 'Pebble'}<ArrowRight size={30} aria-hidden /></button>
+    <button className="next-project" onClick={nextProject}>Next project / {followingProject.name}<ArrowRight size={30} aria-hidden /></button>
   </DialogContent></Dialog>;
 }

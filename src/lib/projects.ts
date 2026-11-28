@@ -27,11 +27,11 @@ export const projects = [
   {
     slug: 'pebble', number: '01', name: 'PEBBLE', category: 'CAFÉ', location: 'Bucharest / Café',
     title: 'A slower kind of morning.', subtitle: 'A warmer digital welcome.',
-    description: 'A small café with a character of its own. The website brings its warm, unhurried atmosphere online and makes the essentials easy to find: the place, the coffee, and the way in.',
-    focus: ['An atmosphere you can feel', 'A clear route to the café', 'A considered mobile experience'],
+    description: 'A warm, bilingual home for a neighbourhood café. Cream and charcoal, the café’s own snail identity, and layered photography bring its unhurried atmosphere online, with the menu and visit information close at hand.',
+    focus: ['A warm cream-and-charcoal identity', 'Romanian and English experiences', 'A clear menu and route to the café'],
     venue: '/images/pebble-interior-20261019.webp', venueAlt: 'Pebble café interior with charcoal brick, hanging greenery, an ivory coffee counter, and sunlit windows',
     workThumbnail: '/images/pebble-thumbnail-20261019.webp',
-    desktop: '/images/pebble-laptop-hero-v4.webp', mobile: '/images/pebble-phone-hero-v3.webp',
+    desktop: '/images/pebble-laptop-hero-20261128.webp', mobile: '/images/pebble-phone-hero-20261128.webp',
     scene: { composition: 'left', backgroundPosition: '50% 48%', mobileBackgroundPosition: '59% 45%', photoAnchored: true, backgroundBrightness: .92, models: portfolioDeviceModels },
     url: 'https://pebble2.vercel.app/', status: 'Nearing completion',
   },
@@ -46,4 +46,20 @@ export const projects = [
     scene: { composition: 'right', backgroundPosition: '50% 50%', mobileBackgroundPosition: '77% 50%', photoAnchored: true, backgroundBrightness: 1, models: portfolioDeviceModels },
     url: 'https://urbanist2.vercel.app/', status: 'Selected project',
   },
+  {
+    slug: 'twenty-eight', number: '03', name: 'TWENTY EIGHT', category: 'CAFÉ', location: 'Bucharest / Twenty Eight Caffee',
+    title: 'Lanterns, colour, and Câmpineanu.', subtitle: 'A digital identity shaped around the room.',
+    description: 'An independent Romanian-first website concept for Twenty Eight Caffee on Ion Câmpineanu. Painted flowers, hanging lanterns and embroidered details shape the visual direction, while a photo gallery, drinks overview and clear visit information bring the experience together.',
+    focus: ['A distinctive visual identity', 'A photo gallery shaped around the space', 'Clear information for a visit'],
+    venue: '/images/twenty-eight-doorway-clean.webp', venueAlt: 'Twenty Eight Caffee’s open doorway, painted floral surround, tiled floor and guests seated beneath lanterns',
+    workThumbnail: '/images/twenty-eight-thumbnail-20261128.webp',
+    desktop: '/images/twenty-eight-laptop-hero-20261128.webp', mobile: '/images/twenty-eight-phone-hero-20261128.webp',
+    scene: { composition: 'left', backgroundPosition: '50% 50%', mobileBackgroundPosition: '50% 50%', photoAnchored: true, backgroundBrightness: 1, models: portfolioDeviceModels },
+    url: 'https://twentyeight-two.vercel.app/', status: 'Concept project',
+  },
 ] as const satisfies readonly Project[];
+
+export function getNextProject(slug: string): Project {
+  const index = projects.findIndex(project => project.slug === slug);
+  return projects[(index + 1) % projects.length];
+}

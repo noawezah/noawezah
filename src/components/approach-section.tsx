@@ -36,7 +36,7 @@ export function ApproachSection() {
             I’m Ahad. I design and build <mark>websites</mark> for businesses with a <mark>world of their own.</mark>
           </p>
           <p className="approach-reveal" data-approach-reveal>
-            So far, that has meant a café and a bar. The next place might be yours. I’m interested in what makes <mark>your business different,</mark> then turning that into a website that feels right and works well.
+            So far, that has meant cafés and a bar. The next place might be yours. I’m interested in what makes <mark>your business different,</mark> then turning that into a website that feels right and works well.
           </p>
           <p className="approach-tools approach-reveal" data-approach-reveal>
             I use <mark>AI and other tools</mark> to improve my workflow and speed up time-consuming work, so I can <mark>deliver faster</mark> and work more efficiently. I direct the decisions, refine the output, and check the details myself.

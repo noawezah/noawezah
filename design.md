@@ -38,7 +38,7 @@ Selected by Ahad on 10 October 2026 after the three-direction board and interact
 
 - Identity: Ahad “noawezah” Zaidi. Independent web design and development for local businesses, based in Bucharest.
 - Contact: `mailto:MadeBy@noawezah.ro`. No pretend submission endpoint. Contact brief form composes an email draft and explicitly says so.
-- Project links: `https://pebble2.vercel.app/`, `https://urbanist2.vercel.app/`.
+- Project links: `https://pebble2.vercel.app/`, `https://urbanist2.vercel.app/`, `https://twentyeight-two.vercel.app/`. Twenty Eight Caffee is labelled as an independent concept.
 - Contra: exact supplied URL `https://contra.com/ahad_99df5l7h/work?r=ahad_99df5l7h`.
 - Direct project routes remain accessible for sharing and no-JS navigation; interactive project views use dialogs on the portfolio page.
 
